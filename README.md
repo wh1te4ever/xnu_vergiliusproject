@@ -14,7 +14,7 @@ compiler produced for that kernel.
 
 ## Included kernels
 
-92 release kernels for Apple silicon (arm64e) from 30 macOS builds, macOS 11.1 to 13.0. Development and
+94 release kernels for Apple silicon (arm64e) from 32 macOS builds, macOS 11.0.1 to 13.0. Development and
 KASAN builds and Intel (x86_64) kernels are not included.
 
 | Kernel | Board configuration | SoC |
@@ -28,11 +28,13 @@ KASAN builds and Intel (x86_64) kernels are not included.
 
 | macOS | XNU | Kernels (`kernel.release.*`) |
 |---|---|---|
+| 11.0.1 (20B29) | xnu-7195.50.7 | t8020 |
 | 11.1 (20C69) | xnu-7195.60.75 | t8020 |
 | 11.2 (20D64) | xnu-7195.81.3 | t8020 |
 | 11.2.1 (20D74) | xnu-7195.81.3 | t8020 |
 | 11.2.2 (20D80) | xnu-7195.81.3 | t8020 |
 | 11.2.3 (20D91) | xnu-7195.81.3 | t8020 |
+| 11.3 (20E232) | xnu-7195.101.1 | t8101 |
 | 11.4 (20F71) | xnu-7195.121.3 | t8101 |
 | 11.5 (20G70) | xnu-7195.141.2 | t8101 |
 | 11.5.2 (20G95) | xnu-7195.141.2 | t8101 |
@@ -59,8 +61,8 @@ KASAN builds and Intel (x86_64) kernels are not included.
 | 12.7.6 (21H1320) | xnu-8020.240.18.709.2 | t8101, t6000, t8110, t8020, vmapple |
 | 13.0 (22A380) | xnu-8792.41.9 | t8103, t6000 |
 
-The macOS 11.1 to 11.2.3 KDKs contain only one Apple silicon kernel, for the DTK (t8020), and the 11.4 to 11.7.9
-KDKs only one, for the M1 (t8101). The macOS 12 KDKs contain t8101, t6000, t8020 and vmapple, and from 12.5
+The macOS 11.0.1 to 11.2.3 KDKs contain only one Apple silicon kernel, for the DTK (t8020), and the 11.3 to
+11.7.9 KDKs only one, for the M1 (t8101). The macOS 12 KDKs contain t8101, t6000, t8020 and vmapple, and from 12.5
 also t8110 (M2). For macOS 13.0 only t8103 and t6000 are included so far.
 
 The home page lists the macOS versions (with their XNU versions). Pick one to see its kernels, one per chip.
@@ -89,8 +91,8 @@ not as links to source code, because Apple does not publish the xnu sources for 
   (except `alltypes.html`, up to about 860 KB)
 - Anchor names within a page stay unique even ignoring case, as HTML 4 requires (think `IOUserServer::Exit`
   and `::exit`)
-- 488 random pages pass HTML Tidy (HTML 4.01) with 0 warnings, and a check of all ~20.8 million internal links
-  of the 858,213 pages found none broken
+- 598 random pages pass HTML Tidy (HTML 4.01) with 0 warnings, and a check of all ~21.3 million internal links
+  of the 875,579 pages found none broken
 
 Note: `*.github.io` enforces HTTPS, so very old browsers without modern TLS cannot connect. For those,
 clone the repository (the pages take about 3 GB) and open `docs/index.html` directly, or serve the site
@@ -140,7 +142,7 @@ Only `/usr/bin/python3` (3.9 or later) is needed; there are no pip packages.
 
 `extract.py` skips JSON files that already exist (`--force` redoes them, `--only t8103` does one kernel).
 A kernel takes about 15-40 seconds and about 650 MB of memory. `build_site.py` keeps one kernel in memory at a
-time (at most about 430 MB) and takes about 12 minutes for the 92 kernels.
+time (at most about 430 MB) and takes about 8-12 minutes for the 94 kernels.
 
 ## GitHub Pages setup
 
@@ -151,8 +153,8 @@ The site is then at `https://<user>.github.io/xnu_vergiliusproject/`.
 
 ## Size
 
-Each kernel adds about 29-36 MB of HTML (about 8,600-9,800 files). The 92 kernels take about 3.0 GB
-(about 858,000 files), three times the 1 GB that GitHub documents as the limit of a published Pages site.
+Each kernel adds about 29-36 MB of HTML (about 8,500-9,800 files). The 94 kernels take about 3.0 GB
+(about 876,000 files), three times the 1 GB that GitHub documents as the limit of a published Pages site.
 GitHub's deploy step has been seen to only warn about artifacts over 1 GB ("deployment might fail"), so
 whether Pages takes the whole site can only be seen by deploying it. If it does not, the macOS versions have
 to be split across several repositories (each its own Pages site under the same `github.io` address), or
@@ -179,7 +181,8 @@ The notation (offsets, bit-fields, `__ptrauth(KEY,ADDR,DISC)`, vtable offsets) i
 
 - Size, member names, bit offsets and bit-field widths of 300 random structs/unions/classes and of key types
   (`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService`, ...) compared with LLDB (SBType API):
-  13.0 t8103 307/307, 11.1 t8020 309/309, 11.7.9 t8101 309/309, 12.0.1 vmapple 309/309, 12.5 t8110 308/308
-  and 12.6 t8020 308/308 match (leaving out the `_vptr$` members, which LLDB does not list as fields)
+  13.0 t8103 307/307, 11.0.1 t8020 309/309, 11.1 t8020 309/309, 11.3 t8101 309/309, 11.7.9 t8101 309/309,
+  12.0.1 vmapple 309/309, 12.5 t8110 308/308 and 12.6 t8020 308/308 match (leaving out the `_vptr$` members,
+  which LLDB does not list as fields)
 - Function and variable addresses compared with the symbol table: about 99.9% match. The rest are local
   symbols renamed by LTO (such as `_pmap_interrupts_disable.5648`), and they match those symbols' addresses

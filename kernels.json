@@ -3,11 +3,13 @@
   "site_description": "macOS (XNU) kernel structures, unions, enumerations, typedefs, C++ classes, functions, global variables and symbols, extracted from Apple Kernel Debug Kit (KDK) debug symbols.",
   "kdk_root": "/Library/Developer/KDKs",
   "kernels": [
+    { "kdk": "KDK_11.0.1_20B29.kdk",   "kernel": "kernel.release.t8020" },
     { "kdk": "KDK_11.1_20C69.kdk",     "kernel": "kernel.release.t8020" },
     { "kdk": "KDK_11.2_20D64.kdk",     "kernel": "kernel.release.t8020" },
     { "kdk": "KDK_11.2.1_20D74.kdk",   "kernel": "kernel.release.t8020" },
     { "kdk": "KDK_11.2.2_20D80.kdk",   "kernel": "kernel.release.t8020" },
     { "kdk": "KDK_11.2.3_20D91.kdk",   "kernel": "kernel.release.t8020" },
+    { "kdk": "KDK_11.3_20E232.kdk",    "kernel": "kernel.release.t8101" },
     { "kdk": "KDK_11.4_20F71.kdk",     "kernel": "kernel.release.t8101" },
     { "kdk": "KDK_11.5_20G70.kdk",     "kernel": "kernel.release.t8101" },
     { "kdk": "KDK_11.5.2_20G95.kdk",   "kernel": "kernel.release.t8101" },
