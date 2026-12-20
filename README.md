@@ -26,41 +26,6 @@ KASAN builds and Intel (x86_64) kernels are not included.
 | `kernel.release.t8110` | T8110_T8112 | Apple M2 (the kernel's name in macOS 12) |
 | `kernel.release.vmapple` | VMAPPLE | Apple virtual machine (Virtualization.framework) |
 
-| macOS | XNU | Kernels (`kernel.release.*`) |
-|---|---|---|
-| 11.0.1 (20B29) | xnu-7195.50.7 | t8020 |
-| 11.1 (20C69) | xnu-7195.60.75 | t8020 |
-| 11.2 (20D64) | xnu-7195.81.3 | t8020 |
-| 11.2.1 (20D74) | xnu-7195.81.3 | t8020 |
-| 11.2.2 (20D80) | xnu-7195.81.3 | t8020 |
-| 11.2.3 (20D91) | xnu-7195.81.3 | t8020 |
-| 11.3 (20E232) | xnu-7195.101.1 | t8101 |
-| 11.4 (20F71) | xnu-7195.121.3 | t8101 |
-| 11.5 (20G70) | xnu-7195.141.2 | t8101 |
-| 11.5.2 (20G95) | xnu-7195.141.2 | t8101 |
-| 11.6.3 (20G415) | xnu-7195.141.19 | t8101 |
-| 11.6.4 (20G417) | xnu-7195.141.19 | t8101 |
-| 11.6.5 (20G527) | xnu-7195.141.26 | t8101 |
-| 11.7.9 (20G1426) | xnu-7195.141.49.702.12 | t8101 |
-| 12.0.1 (21A559) | xnu-8019.41.5 | t8101, t6000, t8020, vmapple |
-| 12.1 (21C52) | xnu-8019.61.5 | t8101, t6000, t8020, vmapple |
-| 12.2 (21D49) | xnu-8019.80.24 | t8101, t6000, t8020, vmapple |
-| 12.2.1 (21D62) | xnu-8019.80.24 | t8101, t6000, t8020, vmapple |
-| 12.3 (21E230) | xnu-8020.101.4 | t8101, t6000, t8020, vmapple |
-| 12.3.1 (21E258) | xnu-8020.101.4 | t8101, t6000, t8020, vmapple |
-| 12.4 (21F79) | xnu-8020.121.3 | t8101, t6000, t8020, vmapple |
-| 12.5 (21G72) | xnu-8020.140.41 | t8101, t6000, t8110, t8020, vmapple |
-| 12.5.1 (21G83) | xnu-8020.141.5 | t8101, t6000, t8110, t8020, vmapple |
-| 12.6 (21G115) | xnu-8020.140.49 | t8101, t6000, t8110, t8020, vmapple |
-| 12.6.8 (21G725) | xnu-8020.240.18.702.13 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7 (21G816) | xnu-8020.240.18.703.5 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7.1 (21G920) | xnu-8020.240.18.704.15 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7.2 (21G1974) | xnu-8020.240.18.705.10 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7.3 (21H1015) | xnu-8020.240.18.706.2 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7.4 (21H1123) | xnu-8020.240.18.707.4 | t8101, t6000, t8110, t8020, vmapple |
-| 12.7.6 (21H1320) | xnu-8020.240.18.709.2 | t8101, t6000, t8110, t8020, vmapple |
-| 13.0 (22A380) | xnu-8792.41.9 | t8103, t6000 |
-
 The macOS 11.0.1 to 11.2.3 KDKs contain only one Apple silicon kernel, for the DTK (t8020), and the 11.3 to
 11.7.9 KDKs only one, for the M1 (t8101). The macOS 12 KDKs contain t8101, t6000, t8020 and vmapple, and from 12.5
 also t8110 (M2). For macOS 13.0 only t8103 and t6000 are included so far.
