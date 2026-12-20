@@ -7,6 +7,7 @@ global variable and Mach-O symbol from an XNU kernel in a Kernel Debug Kit
 
   python3 tools/extract.py                 # every kernel listed in kernels.json
   python3 tools/extract.py -j 2            # ... two at a time
+  python3 tools/extract.py --kdk-root /path/to/extracted   # also look for KDK_*.kdk there
   python3 tools/extract.py --kernel /Library/Developer/KDKs/KDK_13.0_22A380.kdk/System/Library/Kernels/kernel.release.t8103
 
 Only the Python 3 standard library is used.
@@ -888,6 +889,14 @@ def data_path_for(kdk_name, kernel_name):
     return os.path.join(ROOT, 'data', '%s_%s' % (m.group(1), m.group(2)), kernel_name + '.json.gz')
 
 
+def find_kernel(roots, kdk_name, kernel_name):
+    for root in roots:
+        k = os.path.join(root, kdk_name, 'System', 'Library', 'Kernels', kernel_name)
+        if os.path.exists(k):
+            return k
+    return None
+
+
 def _job(args):
     kernel_path, out_path, kdk_name = args
     return extract_kernel(kernel_path, out_path, kdk_name)
@@ -897,6 +906,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--config', default=os.path.join(ROOT, 'kernels.json'))
     ap.add_argument('--kernel', action='append', help='path to a kernel inside a KDK (repeatable)')
+    ap.add_argument('--kdk-root', action='append', default=[], metavar='DIR',
+                    help='another folder holding KDK_*.kdk bundles, searched after the kdk_root of '
+                         'kernels.json (repeatable)')
     ap.add_argument('--only', help='only kernels whose "KDK/kernel" contains this text')
     ap.add_argument('--force', action='store_true', help='re-extract even if the JSON exists')
     ap.add_argument('-j', '--jobs', type=int, default=2)
@@ -912,10 +924,19 @@ def main():
     else:
         with open(args.config) as f:
             cfg = json.load(f)
-        kdk_root = cfg.get('kdk_root', '/Library/Developer/KDKs')
+        roots = [cfg.get('kdk_root', '/Library/Developer/KDKs')] + args.kdk_root
         for ent in cfg['kernels']:
-            k = os.path.join(kdk_root, ent['kdk'], 'System', 'Library', 'Kernels', ent['kernel'])
-            jobs.append((k, data_path_for(ent['kdk'], ent['kernel']), ent['kdk']))
+            out = data_path_for(ent['kdk'], ent['kernel'])
+            k = find_kernel(roots, ent['kdk'], ent['kernel'])
+            if k is None:
+                if os.path.exists(out):
+                    sys.stderr.write('skip (KDK not found, keeping the existing data): %s\n'
+                                     % os.path.relpath(out, ROOT))
+                else:
+                    sys.stderr.write('missing: %s/%s is in none of %s\n'
+                                     % (ent['kdk'], ent['kernel'], ', '.join(roots)))
+                continue
+            jobs.append((k, out, ent['kdk']))
     if args.only:
         jobs = [j for j in jobs if args.only in '%s/%s' % (j[2], os.path.basename(j[0]))]
     if not args.force:

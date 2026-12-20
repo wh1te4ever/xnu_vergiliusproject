@@ -14,12 +14,29 @@ compiler produced for that kernel.
 
 ## Included kernels
 
+16 release kernels for Apple silicon (arm64e). Development and KASAN builds and Intel (x86_64) kernels are not included.
+
 | macOS | XNU | Kernel | SoC |
 |---|---|---|---|
+| 11.1 (20C69) | xnu-7195.60.75 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
+| 11.2 (20D64) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
+| 11.2.1 (20D74) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
+| 11.2.2 (20D80) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
+| 11.2.3 (20D91) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
+| 11.4 (20F71) | xnu-7195.121.3 | `kernel.release.t8101` | Apple M1 |
+| 11.5 (20G70) | xnu-7195.141.2 | `kernel.release.t8101` | Apple M1 |
+| 11.5.2 (20G95) | xnu-7195.141.2 | `kernel.release.t8101` | Apple M1 |
+| 11.6.3 (20G415) | xnu-7195.141.19 | `kernel.release.t8101` | Apple M1 |
+| 11.6.4 (20G417) | xnu-7195.141.19 | `kernel.release.t8101` | Apple M1 |
+| 11.6.5 (20G527) | xnu-7195.141.26 | `kernel.release.t8101` | Apple M1 |
+| 11.7.9 (20G1426) | xnu-7195.141.49.702.12 | `kernel.release.t8101` | Apple M1 |
 | 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t8101` | Apple M1 (T8101/T8103 board config) |
 | 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
 | 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t8103` | Apple M1 |
 | 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
+
+The macOS 11.1 to 11.2.3 KDKs contain only one Apple silicon kernel, for the DTK (t8020), and the 11.4 and later
+KDKs only one, for the M1 (t8101). The M1 kernel is named `t8101` up to macOS 12 and `t8103` from macOS 13.
 
 The home page lists the macOS versions (with their XNU versions). Pick one to see its kernels, one per chip.
 Each kernel gets:
@@ -45,7 +62,9 @@ not as links to source code, because Apple does not publish the xnu sources for 
 - The only external link is the credit to the Vergilius Project
 - Long listings are split into pages of at most 1,000 entries, so no page is several MB
   (except `alltypes.html`, about 850 KB)
-- 973 random pages pass HTML Tidy (HTML 4.01) with 0 warnings, and a check of all ~930,000 internal links
+- Anchor names within a page stay unique even ignoring case, as HTML 4 requires (think `IOUserServer::Exit`
+  and `::exit`)
+- 428 random pages pass HTML Tidy (HTML 4.01) with 0 warnings, and a check of all ~3.46 million internal links
   found none broken
 
 Note: `*.github.io` enforces HTTPS, so very old browsers without modern TLS cannot connect. For those,
@@ -56,6 +75,7 @@ with "Enforce HTTPS" turned off.
 
 ```
 kernels.json          kernels to include, SoC descriptions
+tools/unpack_kdks.sh  unpack KDK .dmg files into KDK_<version>_<build>.kdk folders without installing them
 tools/machodwarf.py   dependency-free Mach-O + DWARF (v2-v5) reader
 tools/extract.py      KDK kernel -> data/<macOS>_<build>/<kernel>.json.gz
 tools/build_site.py   data/ -> docs/ (static HTML)
@@ -67,23 +87,30 @@ Only `/usr/bin/python3` (3.9 or later) is needed; there are no pip packages.
 
 ## Rebuilding the site / adding kernels
 
-1. Install the KDK from [Apple Developer](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit)
-   (`/Library/Developer/KDKs/KDK_<version>_<build>.kdk`).
+1. Download the KDK `.dmg` from [Apple Developer](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit).
+   Either install it (`/Library/Developer/KDKs/KDK_<version>_<build>.kdk`) or unpack it without installing.
+   This unpacks every KDK `.dmg` in a folder into `<folder>/extracted/KDK_<version>_<build>.kdk`
+   (about 800 MB per KDK; packages not signed by Apple are refused and unpacked KDKs are skipped):
+   ```bash
+   tools/unpack_kdks.sh /path/to/KDK-dmg-folder
+   ```
 2. Add an entry to `kernels` in `kernels.json`. For a new SoC, also add its description to `socs`.
+   The Apple silicon release kernels of a KDK are `kernel.release.t*` and `kernel.release.vmapple` in
+   `System/Library/Kernels/`.
    ```json
    { "kdk": "KDK_13.0_22A380.kdk", "kernel": "kernel.release.t8112" }
    ```
-3. Extract and build:
+3. Extract and build. If the KDKs are somewhere other than `/Library/Developer/KDKs`, name that folder with `--kdk-root`:
    ```bash
-   python3 tools/extract.py -j 2
+   python3 tools/extract.py -j 2 --kdk-root /path/to/KDK-dmg-folder/extracted
    ```
    ```bash
    python3 tools/build_site.py
    ```
-4. Commit and push `data/` and `docs/`. GitHub Pages redeploys automatically about a minute later.
+4. Commit and push `data/` and `docs/`. GitHub Pages redeploys automatically a few minutes later.
 
 `extract.py` skips JSON files that already exist (`--force` redoes them, `--only t8103` does one kernel).
-A kernel takes about 20 seconds and about 600 MB of memory. Building the site takes about 15 seconds for 4 kernels.
+A kernel takes about 15-20 seconds and about 650 MB of memory. Building the site takes about a minute for 16 kernels.
 
 ## GitHub Pages setup
 
@@ -94,8 +121,9 @@ The site is then at `https://<user>.github.io/xnu_vergiliusproject/`.
 
 ## Size
 
-Each kernel adds about 35 MB of HTML (about 9,500 files). GitHub Pages sites are limited to 1 GB, so
-around 25 kernels is the practical limit with the current layout. Going beyond that needs deduplication,
+Each kernel adds about 31-36 MB of HTML (about 8,600-9,800 files); the 16 kernels take about 521 MB
+(about 143,000 files). GitHub Pages sites are limited to 1 GB, so about 13 more kernels reach the limit
+with the current layout (kernels of newer macOS releases are bigger). Going beyond that needs deduplication,
 for example one shared page for a type that is identical in all the chip kernels of a macOS version.
 Every rebuild also adds the changed pages to the git history, so the repository keeps growing.
 
@@ -116,6 +144,8 @@ The notation (offsets, bit-fields, `__ptrauth(KEY,ADDR,DISC)`, vtable offsets) i
 ## Verification
 
 - Size, member names, bit offsets and bit-field widths of 300 random structs/unions/classes and of key types
-  (`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService`, ...) compared with LLDB (SBType API): 307/307 match
+  (`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService`, ...) compared with LLDB (SBType API):
+  13.0 t8103 307/307, 11.1 t8020 309/309 and 11.7.9 t8101 309/309 match (leaving out the `_vptr$` members,
+  which LLDB does not list as fields)
 - Function and variable addresses compared with the symbol table: about 99.9% match. The rest are local
   symbols renamed by LTO (such as `_pmap_interrupts_disable.5648`), and they match those symbols' addresses

@@ -1032,10 +1032,11 @@ class Site(object):
                 anchor = anchor_prefix + re.sub(r'[^A-Za-z0-9_.]', '_', namef(it))
                 a2 = anchor
                 n = 2
-                while a2 in used:
+                # HTML 4: anchor names that differ only in case are the same name
+                while a2.lower() in used:
                     a2 = '%s.%d' % (anchor, n)
                     n += 1
-                used.add(a2)
+                used.add(a2.lower())
                 lines.append(render_item(it, a2))
             b = ['<h1>%s: %s</h1>' % (esc(title), esc(key)),
                  '<p><a href="index.html">All pages</a>: ' + nav + '</p>',
