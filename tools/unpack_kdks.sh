@@ -30,8 +30,15 @@ MNT=$(mktemp -d "${TMPDIR:-/tmp}/kdkmnt.XXXXXX") || exit 1
 status=0
 
 finish() {
-    local loc name
-    loc=$(grep -ho 'install-location="[^"]*"' "$TMP"/*.pkg/PackageInfo 2>/dev/null | head -1)
+    local loc name payloads copy
+    # From macOS 15.4 the package has two components, KDK.pkg (the kernels) and
+    # KDK_SDK.pkg (a few SDK files).  Both install into the same KDK folder, so
+    # their payloads are merged there, as the installer does.
+    payloads=("$TMP"/*.pkg/Payload)
+    loc=$(grep -ho 'install-location="[^"]*"' "$TMP"/*.pkg/PackageInfo </dev/null 2>/dev/null | sort -u)
+    if [ ${#payloads[@]} -eq 0 ] || [ "$(printf '%s\n' "$loc" | grep -c .)" -ne 1 ]; then
+        echo "FAIL: expected payloads with one install location, found: ${loc//$'\n'/ }"; return 1
+    fi
     loc=${loc#install-location=\"}
     loc=${loc%\"}
     name=$(basename "$loc")
@@ -41,19 +48,20 @@ finish() {
     esac
     if [ -e "$OUT/$name" ]; then echo "FAIL: $OUT/$name already exists"; return 1; fi
     if [ $compress = 1 ]; then
-        # A real copy: a clone on the same volume would stay uncompressed.  It goes
-        # to a .partial folder first so that an interrupted run is not taken for a
-        # finished KDK by the next one.
-        rm -rf "$OUT/$name.partial"
-        if ! ditto --noclone --hfsCompression "$TMP"/*.pkg/Payload "$OUT/$name.partial"; then
-            rm -rf "$OUT/$name.partial"
-            echo "FAIL: cannot copy the payload to $OUT/$name"
-            return 1
-        fi
-        mv "$OUT/$name.partial" "$OUT/$name" || return 1
+        # A real copy: a clone on the same volume would stay uncompressed.
+        copy=(ditto --noclone --hfsCompression)
     else
-        mv "$TMP"/*.pkg/Payload "$OUT/$name" || return 1
+        copy=(ditto)
     fi
+    # The copy goes to a .partial folder first so that an interrupted run is not
+    # taken for a finished KDK by the next one.
+    rm -rf "$OUT/$name.partial"
+    if ! "${copy[@]}" "${payloads[@]}" "$OUT/$name.partial"; then
+        rm -rf "$OUT/$name.partial"
+        echo "FAIL: cannot copy the payload to $OUT/$name"
+        return 1
+    fi
+    mv "$OUT/$name.partial" "$OUT/$name" || return 1
     echo "ok    $name"
 }
 
