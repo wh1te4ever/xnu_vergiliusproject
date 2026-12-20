@@ -1,0 +1,20 @@
+{
+  "site_title": "XNU Vergilius Project",
+  "site_description": "macOS (XNU) kernel structures, unions, enumerations, typedefs, C++ classes, functions, global variables and symbols, extracted from Apple Kernel Debug Kit (KDK) debug symbols.",
+  "kdk_root": "/Library/Developer/KDKs",
+  "source_repo": "https://github.com/apple-oss-distributions/xnu",
+  "kernels": [
+    { "kdk": "KDK_12.0.1_21A559.kdk", "kernel": "kernel.release.t8101" },
+    { "kdk": "KDK_12.0.1_21A559.kdk", "kernel": "kernel.release.t6000" },
+    { "kdk": "KDK_13.0_22A380.kdk",   "kernel": "kernel.release.t8103" },
+    { "kdk": "KDK_13.0_22A380.kdk",   "kernel": "kernel.release.t6000" }
+  ],
+  "socs": {
+    "t8101":   "Apple M1 (kernel built for the T8101/T8103 board config)",
+    "t8103":   "Apple M1",
+    "t6000":   "Apple M1 Pro / M1 Max / M1 Ultra",
+    "t8112":   "Apple M2",
+    "t8020":   "Apple A12Z (Developer Transition Kit)",
+    "vmapple": "Apple virtual machine (Virtualization.framework)"
+  }
+}
