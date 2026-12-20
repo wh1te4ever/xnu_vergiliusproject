@@ -13,29 +13,54 @@ Windows 커널용 [Vergilius Project](https://www.vergiliusproject.com/)에서 �
 
 ## 포함된 커널
 
-Apple Silicon(arm64e)용 release 커널 16개입니다. development·kasan 빌드와 Intel(x86_64) 커널은 넣지 않았습니다.
+macOS 11.1부터 13.0까지 macOS 빌드 30개의 Apple Silicon(arm64e)용 release 커널 92개입니다.
+development·kasan 빌드와 Intel(x86_64) 커널은 넣지 않았습니다.
 
-| macOS | XNU | 커널 | SoC |
-|---|---|---|---|
-| 11.1 (20C69) | xnu-7195.60.75 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
-| 11.2 (20D64) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
-| 11.2.1 (20D74) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
-| 11.2.2 (20D80) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
-| 11.2.3 (20D91) | xnu-7195.81.3 | `kernel.release.t8020` | Apple A12Z (Developer Transition Kit) |
-| 11.4 (20F71) | xnu-7195.121.3 | `kernel.release.t8101` | Apple M1 |
-| 11.5 (20G70) | xnu-7195.141.2 | `kernel.release.t8101` | Apple M1 |
-| 11.5.2 (20G95) | xnu-7195.141.2 | `kernel.release.t8101` | Apple M1 |
-| 11.6.3 (20G415) | xnu-7195.141.19 | `kernel.release.t8101` | Apple M1 |
-| 11.6.4 (20G417) | xnu-7195.141.19 | `kernel.release.t8101` | Apple M1 |
-| 11.6.5 (20G527) | xnu-7195.141.26 | `kernel.release.t8101` | Apple M1 |
-| 11.7.9 (20G1426) | xnu-7195.141.49.702.12 | `kernel.release.t8101` | Apple M1 |
-| 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t8101` | Apple M1 (T8101/T8103 보드 구성) |
-| 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
-| 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t8103` | Apple M1 |
-| 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
+| 커널 | 보드 구성 | SoC |
+|---|---|---|
+| `kernel.release.t8020` | T8020 (macOS 11), T8020_T8027_T8028 (macOS 12) | Apple A12Z (Developer Transition Kit) |
+| `kernel.release.t8101` | T8101 (macOS 11), T8101_T8103 (macOS 12) | Apple M1 |
+| `kernel.release.t8103` | T8103 | Apple M1 (macOS 13부터 쓰는 커널 이름) |
+| `kernel.release.t6000` | T6000 | Apple M1 Pro / M1 Max / M1 Ultra |
+| `kernel.release.t8110` | T8110_T8112 | Apple M2 (macOS 12에서 쓰는 커널 이름) |
+| `kernel.release.vmapple` | VMAPPLE | Apple 가상 머신 (Virtualization.framework) |
 
-macOS 11.1~11.2.3 KDK에는 Apple Silicon 커널이 DTK(t8020)용 하나뿐이고, 11.4 이후 KDK에는 M1(t8101)용 하나뿐입니다.
-M1 커널 이름은 macOS 12까지 `t8101`, macOS 13부터 `t8103`입니다.
+| macOS | XNU | 커널 (`kernel.release.*`) |
+|---|---|---|
+| 11.1 (20C69) | xnu-7195.60.75 | t8020 |
+| 11.2 (20D64) | xnu-7195.81.3 | t8020 |
+| 11.2.1 (20D74) | xnu-7195.81.3 | t8020 |
+| 11.2.2 (20D80) | xnu-7195.81.3 | t8020 |
+| 11.2.3 (20D91) | xnu-7195.81.3 | t8020 |
+| 11.4 (20F71) | xnu-7195.121.3 | t8101 |
+| 11.5 (20G70) | xnu-7195.141.2 | t8101 |
+| 11.5.2 (20G95) | xnu-7195.141.2 | t8101 |
+| 11.6.3 (20G415) | xnu-7195.141.19 | t8101 |
+| 11.6.4 (20G417) | xnu-7195.141.19 | t8101 |
+| 11.6.5 (20G527) | xnu-7195.141.26 | t8101 |
+| 11.7.9 (20G1426) | xnu-7195.141.49.702.12 | t8101 |
+| 12.0.1 (21A559) | xnu-8019.41.5 | t8101, t6000, t8020, vmapple |
+| 12.1 (21C52) | xnu-8019.61.5 | t8101, t6000, t8020, vmapple |
+| 12.2 (21D49) | xnu-8019.80.24 | t8101, t6000, t8020, vmapple |
+| 12.2.1 (21D62) | xnu-8019.80.24 | t8101, t6000, t8020, vmapple |
+| 12.3 (21E230) | xnu-8020.101.4 | t8101, t6000, t8020, vmapple |
+| 12.3.1 (21E258) | xnu-8020.101.4 | t8101, t6000, t8020, vmapple |
+| 12.4 (21F79) | xnu-8020.121.3 | t8101, t6000, t8020, vmapple |
+| 12.5 (21G72) | xnu-8020.140.41 | t8101, t6000, t8110, t8020, vmapple |
+| 12.5.1 (21G83) | xnu-8020.141.5 | t8101, t6000, t8110, t8020, vmapple |
+| 12.6 (21G115) | xnu-8020.140.49 | t8101, t6000, t8110, t8020, vmapple |
+| 12.6.8 (21G725) | xnu-8020.240.18.702.13 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7 (21G816) | xnu-8020.240.18.703.5 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7.1 (21G920) | xnu-8020.240.18.704.15 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7.2 (21G1974) | xnu-8020.240.18.705.10 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7.3 (21H1015) | xnu-8020.240.18.706.2 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7.4 (21H1123) | xnu-8020.240.18.707.4 | t8101, t6000, t8110, t8020, vmapple |
+| 12.7.6 (21H1320) | xnu-8020.240.18.709.2 | t8101, t6000, t8110, t8020, vmapple |
+| 13.0 (22A380) | xnu-8792.41.9 | t8103, t6000 |
+
+macOS 11.1~11.2.3 KDK에는 Apple Silicon 커널이 DTK(t8020)용 하나뿐이고, 11.4~11.7.9 KDK에는 M1(t8101)용
+하나뿐입니다. macOS 12 KDK에는 t8101, t6000, t8020, vmapple이 있고 12.5부터 t8110(M2)이 더해집니다.
+macOS 13.0은 아직 t8103과 t6000만 넣었습니다.
 
 홈에는 macOS 버전 목록(XNU 버전 포함)이 있고, 버전을 고르면 그 버전의 칩별 커널 목록이 나옵니다.
 커널마다 다음 페이지가 생성됩니다.
@@ -57,12 +82,12 @@ Apple이 모든 KDK 빌드의 xnu 소스를 공개하지는 않기 때문입니�
 - 모든 파일은 ASCII 전용 (비 ASCII 문자는 `&#NNN;`로 변환)
 - 모든 링크는 상대 경로이며 `index.html`까지 파일 이름을 명시하므로, 저장소를 내려받아 `file://`로 열어도 그대로 탐색됩니다
 - 외부 링크는 Vergilius Project 소개 링크 하나뿐입니다
-- 큰 목록은 1000개 단위로 나누어 수 MB짜리 문서가 생기지 않게 함 (`alltypes.html` 제외, 약 850KB)
+- 큰 목록은 1000개 단위로 나누어 수 MB짜리 문서가 생기지 않게 함 (`alltypes.html` 제외, 최대 약 860KB)
 - 한 페이지 안의 앵커 이름은 대소문자를 무시해도 겹치지 않게 만듦 (HTML 4 규칙. `IOUserServer::Exit`와 `::exit` 같은 경우)
-- 무작위 표본 428쪽을 HTML Tidy(HTML 4.01)로 검사해 경고 0건, 내부 링크 약 346만 개 전수 검사에서 깨진 링크 0건
+- 무작위 표본 488쪽을 HTML Tidy(HTML 4.01)로 검사해 경고 0건, 858,213쪽의 내부 링크 약 2,084만 개 전수 검사에서 깨진 링크 0건
 
 참고: `*.github.io` 도메인은 HTTPS가 강제되어 최신 TLS를 지원하지 않는 아주 오래된 브라우저는 접속할 수 없습니다.
-그런 환경에서는 저장소 ZIP을 내려받아 `docs/index.html`을 직접 열거나, 커스텀 도메인을 연결한 뒤
+그런 환경에서는 저장소를 클론해(페이지만 약 3GB) `docs/index.html`을 직접 열거나, 커스텀 도메인을 연결한 뒤
 "Enforce HTTPS"를 끄고 HTTP로 서비스하면 됩니다.
 
 ## 저장소 구조
@@ -84,10 +109,14 @@ docs/                 생성된 사이트 (GitHub Pages가 이 폴더를 서비�
 1. [Apple Developer](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit)에서 KDK `.dmg`를 받습니다.
    설치해도 되고(`/Library/Developer/KDKs/KDK_<버전>_<빌드>.kdk`), 설치하지 않고 풀어도 됩니다.
    아래 명령은 폴더 안의 모든 KDK `.dmg`를 `<폴더>/extracted/KDK_<버전>_<빌드>.kdk`로 풉니다
-   (KDK 하나에 약 800MB. Apple 서명이 없는 패키지는 거부하고, 이미 푼 것은 건너뜁니다).
+   (Apple 서명이 없는 패키지는 거부하고, 이미 푼 KDK는 빌드 번호로 찾아 건너뜁니다).
    ```bash
    tools/unpack_kdks.sh /path/to/KDK-dmg-folder
    ```
+   파일은 APFS 투명 압축으로 저장되며, LLDB와 스크립트는 평소처럼 읽습니다. macOS 11 KDK는 890MB 대신
+   약 340MB, macOS 12 KDK는 2~2.3GB 대신 약 0.7~0.9GB를 차지합니다. 첫 인자로 `--no-compress`를 주면
+   압축하지 않습니다. 폴더 이름은 `.dmg` 이름이 아니라 패키지 정보를 따릅니다. 예를 들어 Apple의
+   `Kernel_Debug_Kit_12.5_build_21G83.dmg`는 실제로 macOS 12.5.1 KDK입니다.
 2. `kernels.json`의 `kernels`에 항목을 추가합니다. 새 SoC라면 `socs`에 설명도 넣습니다.
    KDK 안의 Apple Silicon release 커널은 `System/Library/Kernels/`의 `kernel.release.t*`와 `kernel.release.vmapple`입니다.
    ```json
@@ -103,7 +132,8 @@ docs/                 생성된 사이트 (GitHub Pages가 이 폴더를 서비�
 4. `data/`와 `docs/`를 커밋해 push하면 GitHub Pages가 몇 분 뒤에 자동으로 다시 배포합니다.
 
 `extract.py`는 이미 있는 JSON은 건너뜁니다(다시 만들려면 `--force`, 하나만 하려면 `--only t8103`).
-커널 하나에 약 15~20초, 메모리 약 650MB가 듭니다. 사이트 생성은 16개 커널 기준 약 1분입니다.
+커널 하나에 약 15~40초, 메모리 약 650MB가 듭니다. `build_site.py`는 커널을 하나씩 메모리에 올려
+(최대 약 430MB) 92개 커널을 약 12분에 생성합니다.
 
 ## GitHub Pages 설정
 
@@ -113,11 +143,14 @@ docs/                 생성된 사이트 (GitHub Pages가 이 폴더를 서비�
 
 ## 크기
 
-커널 하나당 HTML 약 31~36MB(파일 약 8,600~9,800개)이고, 지금 16개 커널로 약 521MB(파일 약 14만 3천 개)입니다.
-GitHub Pages 사이트 한도가 1GB이므로 지금 방식으로는 커널 약 13개를 더 넣으면 한도에 닿습니다
-(최신 macOS 커널일수록 큽니다). 그 이상 늘리려면 같은 macOS 버전의
-칩별 커널에서 동일한 타입을 한 페이지로 합치는 식의 중복 제거가 필요합니다.
-사이트를 다시 만들 때마다 바뀐 HTML이 git 기록에 쌓이므로 저장소 크기도 함께 늘어납니다.
+커널 하나당 HTML 약 29~36MB(파일 약 8,600~9,800개)이고, 92개 커널로 약 3.0GB(파일 약 85만 8천 개)입니다.
+GitHub가 문서에 적은 Pages 사이트 한도 1GB의 3배입니다. GitHub의 배포 단계가 1GB가 넘는 아티팩트에
+"배포가 실패할 수 있음" 경고만 낸 사례가 있어, 사이트 전체가 배포되는지는 실제로 배포해 봐야 알 수 있습니다.
+배포되지 않으면 macOS 버전을 여러 저장소(같은 `github.io` 주소 아래의 각각의 Pages 사이트)로 나누거나,
+커널끼리 같은 페이지를 공유하도록 바꿔야 합니다.
+
+빌드 날짜는 홈 페이지에만 넣으므로, 다시 빌드해도 내용이 바뀐 페이지만 바뀝니다. 그래도 커널을 추가할
+때마다 저장소는 커지고, `docs/`를 체크아웃하면 디스크를 약 5GB 차지합니다.
 
 ## 읽는 법과 한계
 
@@ -135,6 +168,7 @@ GitHub Pages 사이트 한도가 1GB이므로 지금 방식으로는 커널 약 
 
 - 무작위 struct/union/class 300개와 주요 타입(`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService` 등)의
   크기·멤버 이름·비트 오프셋·비트필드 폭을 LLDB(SBType API)와 비교: 13.0 t8103 307/307,
-  11.1 t8020 309/309, 11.7.9 t8101 309/309 일치 (LLDB가 필드 목록에서 빼는 `_vptr$` 멤버는 비교에서 제외)
+  11.1 t8020 309/309, 11.7.9 t8101 309/309, 12.0.1 vmapple 309/309, 12.5 t8110 308/308,
+  12.6 t8020 308/308 일치 (LLDB가 필드 목록에서 빼는 `_vptr$` 멤버는 비교에서 제외)
 - 함수·변수 주소를 심볼 테이블과 비교: 약 99.9% 일치. 나머지는 LTO가 이름을 바꾼 지역 심볼
   (`_pmap_interrupts_disable.5648` 등)이며 그 심볼의 주소와 일치

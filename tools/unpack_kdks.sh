@@ -4,13 +4,21 @@
 # goes to <output>/KDK_<version>_<build>.kdk; packages not signed by Apple are
 # refused.  Already unpacked KDKs are skipped.
 #
+# The files are written with the transparent compression of APFS/HFS+, which
+# makes a KDK about 2.6 times smaller on disk (macOS 12 KDKs: 2 GB -> 0.8 GB).
+# Every program, LLDB and tools/extract.py included, reads them as usual.
+# --no-compress writes them as plain files.
+#
 #   tools/unpack_kdks.sh ~/Downloads/KDKs                 # -> ~/Downloads/KDKs/extracted
 #   tools/unpack_kdks.sh ~/Downloads/KDKs /Volumes/x/KDKs
+#   tools/unpack_kdks.sh --no-compress ~/Downloads/KDKs
 #
 # Then: python3 tools/extract.py --kdk-root <output>
 set -u
+compress=1
+if [ "${1:-}" = --no-compress ]; then compress=0; shift; fi
 if [ $# -lt 1 ] || [ $# -gt 2 ]; then
-    echo "usage: $0 <folder with KDK .dmg files> [output folder]" >&2
+    echo "usage: $0 [--no-compress] <folder with KDK .dmg files> [output folder]" >&2
     exit 2
 fi
 SRC=$(cd "$1" && pwd) || exit 1
@@ -32,16 +40,35 @@ finish() {
         *) echo "FAIL: unexpected install location '$loc'"; return 1 ;;
     esac
     if [ -e "$OUT/$name" ]; then echo "FAIL: $OUT/$name already exists"; return 1; fi
-    mv "$TMP"/*.pkg/Payload "$OUT/$name" || return 1
-    rm -rf "$TMP"
+    if [ $compress = 1 ]; then
+        # A real copy: a clone on the same volume would stay uncompressed.  It goes
+        # to a .partial folder first so that an interrupted run is not taken for a
+        # finished KDK by the next one.
+        rm -rf "$OUT/$name.partial"
+        if ! ditto --noclone --hfsCompression "$TMP"/*.pkg/Payload "$OUT/$name.partial"; then
+            rm -rf "$OUT/$name.partial"
+            echo "FAIL: cannot copy the payload to $OUT/$name"
+            return 1
+        fi
+        mv "$OUT/$name.partial" "$OUT/$name" || return 1
+    else
+        mv "$TMP"/*.pkg/Payload "$OUT/$name" || return 1
+    fi
     echo "ok    $name"
 }
 
 shopt -s nullglob
 for dmg in "$SRC"/*.dmg; do
-    # Apple names them Kernel_Debug_Kit_<version>_build_<build>.dmg
-    want=$(basename "$dmg" | sed -E 's/.*_([0-9.]+)_build_([0-9A-Za-z]+)\.dmg$/KDK_\1_\2.kdk/')
-    if [ -d "$OUT/$want" ]; then echo "skip  $want (already unpacked)"; continue; fi
+    # Apple names them Kernel_Debug_Kit_<version>_build_<build>.dmg, though not
+    # always with "build_" or the right version (the 21G83 image says 12.5, its
+    # package installs KDK_12.5.1_21G83.kdk), so look for the build number alone.
+    build=$(basename "$dmg" | sed -nE 's/^.*_([0-9]+[A-Z][0-9]+[a-z]?)\.dmg$/\1/p')
+    if [ -n "$build" ]; then
+        done_kdks=("$OUT"/KDK_*_"$build".kdk)
+        if [ ${#done_kdks[@]} -gt 0 ]; then
+            echo "skip  $(basename "${done_kdks[0]}") (already unpacked)"; continue
+        fi
+    fi
     if [ -e "$TMP" ]; then echo "FAIL: $TMP is left from an earlier run; remove it first"; status=1; break; fi
     if ! hdiutil attach -nobrowse -readonly -noautoopen -mountpoint "$MNT" "$dmg" >/dev/null 2>&1; then
         echo "FAIL: cannot attach $dmg"; status=1; continue
@@ -62,8 +89,8 @@ for dmg in "$SRC"/*.dmg; do
         finish || status=1
     else
         status=1
-        rm -rf "$TMP"
     fi
+    rm -rf "$TMP"
 done
 rmdir "$MNT" 2>/dev/null
 exit $status

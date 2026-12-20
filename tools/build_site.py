@@ -14,6 +14,7 @@ from __future__ import print_function
 
 import argparse
 import collections
+import gc
 import gzip
 import hashlib
 import json
@@ -653,13 +654,41 @@ class Kernel(object):
         return s + ';'
 
 
+def load_kernel(path, cfg):
+    with gzip.open(path, 'rb') as f:
+        data = json.loads(f.read().decode('utf-8'))
+    return Kernel(data, cfg)
+
+
+class KernelSummary(object):
+    """What the home, version and kernel index pages need to know about every
+    kernel.  A loaded Kernel takes 130-180 MB, so the site is built one kernel
+    at a time and only these summaries stay in memory."""
+
+    def __init__(self, k, path):
+        self.path = path
+        self.info = k.info
+        self.macos = k.macos
+        self.build = k.build
+        self.ver_dir = k.ver_dir
+        self.file = k.file
+        self.soc = k.soc
+        self.xnu = k.xnu
+        self.macos_label = k.macos_label
+        self.soc_label = k.soc_label
+        self.n_types = len(k.entries)
+        self.n_functions = len(k.data['functions'])
+        self.n_variables = len(k.data['variables'])
+
+
 # --------------------------------------------------------------------------
 # site
 # --------------------------------------------------------------------------
 class Site(object):
-    def __init__(self, cfg, kernels, out_dir):
+    def __init__(self, cfg, paths, out_dir):
         self.cfg = cfg
-        self.kernels = kernels
+        self.paths = paths          # data/<version>/<kernel>.json.gz, in kernels.json order
+        self.kernels = []           # KernelSummary objects, filled by build()
         self.out = out_dir
         self.title = cfg.get('site_title', 'XNU Vergilius Project')
         self.socs = cfg.get('socs', {})
@@ -675,9 +704,11 @@ class Site(object):
             else:
                 nav.append(text)
         head = ' &gt; '.join(nav)
+        # No date here: a page should change only when its content does, or every
+        # rebuild would rewrite the whole site in git.  The home page has the date.
         foot = ('<hr>\n<small><a href="%sindex.html">Home</a> | <a href="%sabout.html">About / how to read</a>'
-                ' | Generated %s from Apple Kernel Debug Kit debug symbols.</small>'
-                % (to_root, to_root, self.generated))
+                ' | Generated from Apple Kernel Debug Kit debug symbols.</small>'
+                % (to_root, to_root))
         return (DOCTYPE + '\n<html>\n<head>\n'
                 '<meta http-equiv="Content-Type" content="text/html; charset=utf-8">\n'
                 '<title>' + esc(title) + '</title>\n</head>\n'
@@ -702,27 +733,37 @@ class Site(object):
 
     # building -----------------------------------------------------------------
     def build(self):
+        # Pass 1: the type names of every kernel (a type keeps the same file name in
+        # every kernel) and the summaries for the index pages.
         all_names = collections.defaultdict(set)
-        for k in self.kernels:
+        for path in self.paths:
+            k = load_kernel(path, self.cfg)
             for e in k.entries.values():
                 all_names[e.dir].add(e.name)
+            self.kernels.append(KernelSummary(k, path))
+            del k
+            gc.collect()
         slugs = dict((d, make_slugs(names)) for d, names in all_names.items())
-        for k in self.kernels:
+        del all_names
+        self.write_home()
+        self.write_about()
+        versions = collections.OrderedDict()
+        for s in self.kernels:
+            versions.setdefault(s.ver_dir, []).append(s)
+        for vd, ss in versions.items():
+            self.write_version_index(vd, ss)
+        # Pass 2: the pages of each kernel, one kernel in memory at a time.
+        for s in self.kernels:
+            t0 = time.time()
+            k = load_kernel(s.path, self.cfg)
             for e in k.entries.values():
                 e.file = slugs[e.dir][e.name]
             k.compute_sizes()
             k.compute_used_in()
-        self.write_home()
-        self.write_about()
-        versions = collections.OrderedDict()
-        for k in self.kernels:
-            versions.setdefault(k.ver_dir, []).append(k)
-        for vd, ks in versions.items():
-            self.write_version_index(vd, ks)
-        for k in self.kernels:
-            t0 = time.time()
             self.write_kernel(k)
-            sys.stderr.write('  %s/%s: done (%.1fs)\n' % (k.ver_dir, k.file, time.time() - t0))
+            del k
+            gc.collect()
+            sys.stderr.write('  %s/%s: done (%.1fs)\n' % (s.ver_dir, s.file, time.time() - t0))
 
     # home ------------------------------------------------------------------------
     def write_home(self):
@@ -753,6 +794,8 @@ class Site(object):
         body.append('<li>Inspired by the <a href="https://www.vergiliusproject.com/">Vergilius Project</a> '
                     'for Windows kernels; not affiliated with it or with Apple.</li>')
         body.append('<li><a href="about.html">About / how to read the listings</a></li>')
+        body.append('<li>%d kernels of %d macOS builds; pages generated %s.</li>'
+                    % (len(self.kernels), len(versions), self.generated))
         body.append('</ul>')
         self.emit('index.html', self.page(self.title, '\n'.join(body), ''))
 
@@ -834,7 +877,7 @@ class Site(object):
                      % (esc(k.file), esc(k.file), esc(k.soc_label),
                         ('<br><small>%s</small>' % esc(self.soc_desc(k.soc))) if self.soc_desc(k.soc) else '',
                         esc(', '.join(info.get('board_config') or []) or '-'),
-                        len(k.entries), len(k.data['functions']), len(k.data['variables'])))
+                        k.n_types, k.n_functions, k.n_variables))
         b.append('</table>')
         self.emit(vd + '/index.html', self.page(k0.macos_label + ' - ' + self.title, '\n'.join(b), '../',
                                                 [(esc(k0.macos_label), None)]))
@@ -892,13 +935,17 @@ class Site(object):
         b.append('<li><a href="variables/index.html">Global variables</a> (%d)</li>' % len(k.data['variables']))
         b.append('<li><a href="symbols/index.html">Symbols</a> (%d, from the symbol table)</li>' % len(k.data['symbols']))
         b.append('</ul>')
-        others = [o for o in self.kernels if o is not k]
+        # Only the kernels of the same build: a list of every kernel would grow with
+        # each KDK added.  The home page leads to all the others.
+        others = [o for o in self.kernels if o.ver_dir == k.ver_dir and o.file != k.file]
         if others:
-            b.append('<h2>Other kernels</h2>\n<ul>')
+            b.append('<h2>Other kernels of %s</h2>\n<ul>' % esc(k.macos_label))
             for o in others:
-                b.append('<li><a href="../../%s/%s/index.html">%s %s</a></li>'
-                         % (o.ver_dir, esc(o.file), esc(o.macos_label), esc(o.file)))
+                b.append('<li><a href="../%s/index.html">%s</a> (%s%s)</li>'
+                         % (esc(o.file), esc(o.file), esc(o.soc_label),
+                            (' - ' + esc(self.soc_desc(o.soc))) if self.soc_desc(o.soc) else ''))
             b.append('</ul>')
+        b.append('<p><a href="../../index.html">All macOS versions</a></p>')
         self.emit(base + 'index.html', self.page(self.kernel_title(k) + ' - ' + self.title, '\n'.join(b),
                                                  '../../', self.crumbs(k, '')[:1] + [(esc(k.file), None)]))
 
@@ -1124,23 +1171,21 @@ def main():
     with open(args.config) as f:
         cfg = json.load(f)
     t0 = time.time()
-    kernels = []
+    paths = []
     for ent in cfg['kernels']:
         m = re.match(r'KDK_([0-9.]+)_([0-9A-Za-z]+)\.kdk$', ent['kdk'])
         path = os.path.join(args.data, '%s_%s' % (m.group(1), m.group(2)), ent['kernel'] + '.json.gz')
         if not os.path.exists(path):
             sys.stderr.write('missing %s (run tools/extract.py first) - skipped\n' % os.path.relpath(path, ROOT))
             continue
-        with gzip.open(path, 'rb') as f:
-            data = json.loads(f.read().decode('utf-8'))
-        kernels.append(Kernel(data, cfg))
-    if not kernels:
+        paths.append(path)
+    if not paths:
         raise SystemExit('no kernel data found')
     clean_output(args.out)
     nojekyll = os.path.join(args.out, '.nojekyll')
     if not os.path.exists(nojekyll):
         open(nojekyll, 'w').close()
-    site = Site(cfg, kernels, args.out)
+    site = Site(cfg, paths, args.out)
     site.build()
     sys.stderr.write('wrote %d files to %s in %.1fs\n' % (site.files_written, os.path.relpath(args.out, ROOT),
                                                          time.time() - t0))
