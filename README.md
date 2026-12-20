@@ -1,110 +1,121 @@
 # xnu_vergiliusproject
 
-macOS 커널(XNU)의 구조체, 공용체(union), 열거형, typedef, C++ 클래스, 함수, 전역 변수, 심볼을
-**macOS 버전별 / 칩(SoC)별**로 바로 찾아볼 수 있는 정적 웹사이트입니다.
-Windows 커널용 [Vergilius Project](https://www.vergiliusproject.com/)에서 영감을 받았습니다(공식 프로젝트와는 무관합니다).
+**English** | [한국어](README_ko.md)
 
-모든 데이터는 Apple Kernel Debug Kit(KDK)에 들어 있는 `.dSYM`의 DWARF 디버그 정보에서 자동으로 추출합니다.
-사람이 손으로 적은 내용이 없으므로 이름, 크기, 오프셋은 해당 커널을 빌드한 컴파일러가 만든 값과 같습니다.
+A static website for looking up the structures, unions, enumerations, typedefs, C++ classes, functions,
+global variables and symbols of the macOS kernel (XNU), **by macOS version and by chip (SoC)**.
+Inspired by the [Vergilius Project](https://www.vergiliusproject.com/) for Windows kernels (not affiliated with it).
 
-> English: a static, Vergilius-style reference of XNU kernel types, functions, globals and symbols,
-> one copy per macOS build and SoC kernel, generated from KDK debug symbols. Plain HTML 4.01, no CSS/JS.
+Site: https://wh1te4ever.github.io/xnu_vergiliusproject/
 
-## 포함된 커널
+All data is extracted automatically from the DWARF debug information in the `.dSYM` bundles of Apple's
+Kernel Debug Kits (KDKs). Nothing is written by hand, so names, sizes and offsets are exactly what the
+compiler produced for that kernel.
 
-| macOS | XNU | 커널 | SoC |
+## Included kernels
+
+| macOS | XNU | Kernel | SoC |
 |---|---|---|---|
-| 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t8101` | Apple M1 (T8101/T8103 보드 구성) |
+| 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t8101` | Apple M1 (T8101/T8103 board config) |
 | 12.0.1 (21A559) | xnu-8019.41.5 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
 | 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t8103` | Apple M1 |
 | 13.0 (22A380) | xnu-8792.41.9 | `kernel.release.t6000` | Apple M1 Pro / Max / Ultra |
 
-커널마다 다음 페이지가 생성됩니다.
+The home page lists the macOS versions (with their XNU versions). Pick one to see its kernels, one per chip.
+Each kernel gets:
 
-- 타입마다 한 페이지 (struct / class / union / enum / typedef): Vergilius 형식의 정의와 `//0x..` 오프셋,
-  비트필드 위치, arm64e `__ptrauth` 한정자, 익명 struct/union 인라인 표시, C++ 기반 클래스·정적 멤버·
-  멤버 함수(vtable 오프셋 포함), 소스 위치(Apple 공개 xnu 저장소 링크), "Used in"(이 타입을 참조하는 타입),
-  **다른 버전/칩 커널에서의 크기와 동일 여부 비교표**
-- 종류별 목록과 전체 타입 한 페이지 목록 (브라우저의 "찾기"로 검색)
-- 함수 목록: 주소(unslid), 크기, 프로토타입, 소스 위치 (인라인 전용 함수 포함)
-- 전역/파일 범위 변수 목록: 주소, 선언
-- 심볼 테이블(`nm` 형식): dSYM의 LC_SYMTAB 전체 (로컬 심볼 포함)
+- One page per type (struct / class / union / enum / typedef): a Vergilius-style definition with `//0x..`
+  offsets, bit-field positions, arm64e `__ptrauth` qualifiers, anonymous structs/unions shown inline,
+  C++ base classes, static members and member functions (with vtable offsets), where the type is defined
+  (file:line), and "Used in" (the types that refer to it)
+- An index per kind and an all-types page (search them with your browser's Find)
+- Functions: address (unslid), size, source location, prototype (inline-only functions included)
+- Global and file-scope variables: address, source location, declaration
+- The symbol table (`nm` style): the dSYM's whole LC_SYMTAB, local symbols included
 
-## 옛날 브라우저 호환성
+Source locations are the file and line recorded in the debug information. They are shown as plain text,
+not as links to source code, because Apple does not publish the xnu sources for every KDK build.
 
-- HTML 4.01 Transitional, CSS·JavaScript·프레임·이미지 없음, 표시 관련 속성은 HTML 3.2 속성만 사용
-- 모든 파일은 ASCII 전용 (비 ASCII 문자는 `&#NNN;`로 변환)
-- 모든 링크는 상대 경로이며 `index.html`까지 파일 이름을 명시하므로, 저장소를 내려받아 `file://`로 열어도 그대로 탐색됩니다
-- 큰 목록은 1000개 단위로 나누어 수 MB짜리 문서가 생기지 않게 함 (`alltypes.html` 제외, 약 850KB)
-- 표를 못 그리는 아주 오래된 브라우저를 위해 홈의 버전×SoC 표와 같은 내용을 목록으로도 제공
-- 샘플 1000쪽을 HTML Tidy(HTML 4.01)로 검사해 경고 0건, 내부 링크 약 104만 개 전수 검사에서 깨진 링크 0건
+## Old-browser compatibility
 
-참고: `*.github.io` 도메인은 HTTPS가 강제되어 최신 TLS를 지원하지 않는 아주 오래된 브라우저는 접속할 수 없습니다.
-그런 환경에서는 저장소 ZIP을 내려받아 `docs/index.html`을 직접 열거나, 커스텀 도메인을 연결한 뒤
-"Enforce HTTPS"를 끄고 HTTP로 서비스하면 됩니다.
+- HTML 4.01 Transitional; no CSS, JavaScript, frames or images; only HTML 3.2 presentational attributes
+- ASCII-only files (non-ASCII characters become `&#NNN;`)
+- Every link is relative and names its file down to `index.html`, so a downloaded copy can be browsed
+  straight from disk (`file://`)
+- The only external link is the credit to the Vergilius Project
+- Long listings are split into pages of at most 1,000 entries, so no page is several MB
+  (except `alltypes.html`, about 850 KB)
+- 973 random pages pass HTML Tidy (HTML 4.01) with 0 warnings, and a check of all ~930,000 internal links
+  found none broken
 
-## 저장소 구조
+Note: `*.github.io` enforces HTTPS, so very old browsers without modern TLS cannot connect. For those,
+download the repository ZIP and open `docs/index.html` directly, or serve the site from a custom domain
+with "Enforce HTTPS" turned off.
+
+## Repository layout
 
 ```
-kernels.json            사이트에 넣을 커널 목록, SoC 설명
-tools/machodwarf.py     의존성 없는 Mach-O + DWARF(v2~v5) 파서
-tools/extract.py        KDK 커널 -> data/<macOS>_<빌드>/<커널>.json.gz
-tools/fetch_xnu_tree.py 공개 xnu 저장소 파일 목록 -> data/xnu-trees/ (소스 링크 검증용)
-tools/build_site.py     data/ -> docs/ (정적 HTML)
-data/                   추출된 데이터 (KDK 없이도 사이트를 다시 만들 수 있음)
-docs/                   생성된 사이트 (GitHub Pages가 이 폴더를 서비스)
+kernels.json          kernels to include, SoC descriptions
+tools/machodwarf.py   dependency-free Mach-O + DWARF (v2-v5) reader
+tools/extract.py      KDK kernel -> data/<macOS>_<build>/<kernel>.json.gz
+tools/build_site.py   data/ -> docs/ (static HTML)
+data/                 extracted data (the site can be rebuilt from it without the KDKs)
+docs/                 the generated site (served by GitHub Pages)
 ```
 
-`/usr/bin/python3`(3.9 이상)만 있으면 되고, pip 패키지는 필요 없습니다.
+Only `/usr/bin/python3` (3.9 or later) is needed; there are no pip packages.
 
-## 사이트 다시 만들기 / 커널 추가하기
+## Rebuilding the site / adding kernels
 
-1. [Apple Developer](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit)에서 KDK를 설치합니다
-   (`/Library/Developer/KDKs/KDK_<버전>_<빌드>.kdk`).
-2. `kernels.json`의 `kernels`에 항목을 추가합니다. 새 SoC라면 `socs`에 설명도 넣습니다.
+1. Install the KDK from [Apple Developer](https://developer.apple.com/download/all/?q=Kernel%20Debug%20Kit)
+   (`/Library/Developer/KDKs/KDK_<version>_<build>.kdk`).
+2. Add an entry to `kernels` in `kernels.json`. For a new SoC, also add its description to `socs`.
    ```json
    { "kdk": "KDK_13.0_22A380.kdk", "kernel": "kernel.release.t8112" }
    ```
-3. 추출, 소스 목록 갱신, 사이트 생성:
+3. Extract and build:
    ```bash
    python3 tools/extract.py -j 2
    ```
    ```bash
-   python3 tools/fetch_xnu_tree.py
-   ```
-   ```bash
    python3 tools/build_site.py
    ```
+4. Commit and push `data/` and `docs/`. GitHub Pages redeploys automatically about a minute later.
 
-`extract.py`는 이미 있는 JSON은 건너뜁니다(다시 만들려면 `--force`, 하나만 하려면 `--only t8103`).
-커널 하나에 약 20초, 메모리 약 600MB가 듭니다. 사이트 생성은 4개 커널 기준 약 15초입니다.
+`extract.py` skips JSON files that already exist (`--force` redoes them, `--only t8103` does one kernel).
+A kernel takes about 20 seconds and about 600 MB of memory. Building the site takes about 15 seconds for 4 kernels.
 
-## GitHub Pages 설정
+## GitHub Pages setup
 
-저장소 **Settings → Pages → Build and deployment**에서 Source를 **Deploy from a branch**, 브랜치를
-**main**, 폴더를 **/docs**로 지정합니다. `docs/.nojekyll`이 있어 Jekyll 처리 없이 그대로 배포됩니다
-(`_`로 시작하는 XNU 타입 이름 페이지도 정상 제공). 주소는 `https://<사용자>.github.io/xnu_vergiliusproject/`입니다.
+In the repository's **Settings → Pages → Build and deployment**, set Source to **Deploy from a branch**,
+the branch to **main** and the folder to **/docs**. Because of `docs/.nojekyll` the files are published
+as they are, without Jekyll (so the pages of XNU type names starting with `_` are served too).
+The site is then at `https://<user>.github.io/xnu_vergiliusproject/`.
 
-## 크기
+## Size
 
-커널 하나당 HTML 약 47MB(파일 약 9,600개)입니다. GitHub Pages 사이트 한도가 1GB이므로
-지금 방식으로는 커널 약 20개 정도까지가 현실적인 상한입니다. 그 이상 늘리려면 같은 macOS 버전의
-칩별 커널에서 동일한 타입을 한 페이지로 합치는 식의 중복 제거가 필요합니다.
+Each kernel adds about 35 MB of HTML (about 9,500 files). GitHub Pages sites are limited to 1 GB, so
+around 25 kernels is the practical limit with the current layout. Going beyond that needs deduplication,
+for example one shared page for a type that is identical in all the chip kernels of a macOS version.
+Every rebuild also adds the changed pages to the git history, so the repository keeps growing.
 
-## 읽는 법과 한계
+## Reading notes and limitations
 
-표기법(오프셋, 비트필드, `__ptrauth(KEY,ADDR,DISC)`, vtable 오프셋)은 사이트의 `about.html`에 정리되어 있습니다.
+The notation (offsets, bit-fields, `__ptrauth(KEY,ADDR,DISC)`, vtable offsets) is explained on the site's `about.html`.
 
-- C의 `_Bool`은 `bool`로, `struct X`와 `class X`는 같은 타입으로 취급해 C/C++ 컴파일 단위의 같은 헤더가
-  동일하게 비교되도록 했습니다.
-- 같은 이름에 정의가 여러 개면(`#ifdef` 차이 등) 모두 보여 주고, 가장 흔한 정의를 먼저 둡니다.
-- 함수 안에서만 정의된 지역 타입과 함수 내부 `static` 변수는 포함하지 않습니다.
-- 소스 링크는 Apple이 공개한 xnu 태그를 가리키므로 실제 빌드 소스와 줄 번호가 조금 다를 수 있고,
-  공개 저장소에 없는 파일(MIG 생성 파일, Skywalk 헤더 등)은 링크 없이 경로만 표시합니다.
+- C's `_Bool` is shown as `bool`, and `struct X` and `class X` are treated as the same type, so the same
+  header compiled in C and C++ compile units compares equal.
+- When a name has several definitions (`#ifdef` differences and the like), all of them are shown, the most
+  common first.
+- Types defined inside functions and `static` variables inside functions are not included.
+- Source locations are the paths recorded in the debug information. Files in the xnu source tree are shown
+  relative to its top (`bsd/sys/signal.h`); `EXPORT_HDRS/` is the copy of the exported headers made during
+  the build, `BUILD/` a file generated during the build (MIG, DriverKit `.iig` and so on), and `SDK/` a header
+  from the SDK.
 
-## 검증
+## Verification
 
-- 무작위 struct/union/class 300개와 주요 타입(`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService` 등)의
-  크기·멤버 이름·비트 오프셋·비트필드 폭을 LLDB(SBType API)와 비교: 307/307 일치
-- 함수·변수 주소를 심볼 테이블과 비교: 약 99.9% 일치. 나머지는 LTO가 이름을 바꾼 지역 심볼
-  (`_pmap_interrupts_disable.5648` 등)이며 그 심볼의 주소와 일치
+- Size, member names, bit offsets and bit-field widths of 300 random structs/unions/classes and of key types
+  (`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService`, ...) compared with LLDB (SBType API): 307/307 match
+- Function and variable addresses compared with the symbol table: about 99.9% match. The rest are local
+  symbols renamed by LTO (such as `_pmap_interrupts_disable.5648`), and they match those symbols' addresses

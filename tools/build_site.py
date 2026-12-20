@@ -240,7 +240,6 @@ class Kernel(object):
         self.file = self.info['file']
         self.soc = self.info.get('soc') or '?'
         self.variant = self.info.get('variant') or ''
-        self.src_tree = None
         self.xnu = self.info.get('xnu')
 
     # labels ------------------------------------------------------------------
@@ -251,11 +250,6 @@ class Kernel(object):
     @property
     def soc_label(self):
         return self.soc.upper() if self.soc.startswith('t') else self.soc
-
-    @property
-    def short_label(self):
-        v = '' if self.variant == 'release' else ' ' + self.variant
-        return self.soc_label + v
 
     # sizes -------------------------------------------------------------------
     def sizeof(self, t, depth=0):
@@ -663,13 +657,11 @@ class Kernel(object):
 # site
 # --------------------------------------------------------------------------
 class Site(object):
-    def __init__(self, cfg, kernels, out_dir, trees):
+    def __init__(self, cfg, kernels, out_dir):
         self.cfg = cfg
         self.kernels = kernels
         self.out = out_dir
-        self.trees = trees
         self.title = cfg.get('site_title', 'XNU Vergilius Project')
-        self.repo = cfg.get('source_repo', 'https://github.com/apple-oss-distributions/xnu')
         self.socs = cfg.get('socs', {})
         self.generated = time.strftime('%Y-%m-%d', time.gmtime())
         self.files_written = 0
@@ -699,41 +691,14 @@ class Site(object):
     def soc_desc(self, soc):
         return self.socs.get(soc, '')
 
-    # source links -------------------------------------------------------------
-    def source_html(self, k, decl):
+    # source locations -----------------------------------------------------------
+    @staticmethod
+    def source_text(decl):
+        # The file and line recorded in the debug information, as plain text.  No
+        # links: Apple does not publish the xnu sources of every KDK build.
         if not decl:
             return None
-        path, line = decl[0], decl[1]
-        url_path = self.resolve_source(k, path)
-        if url_path and k.xnu:
-            return '<a href="%s/blob/%s/%s#L%s">%s</a>' % (self.repo, esc(k.xnu), esc(url_path), line,
-                                                          esc('%s:%s' % (url_path, line)))
-        return esc('%s:%s' % (path, line))
-
-    def resolve_source(self, k, path):
-        tree = self.trees.get(k.xnu)
-        if path.startswith(('BUILD/', 'SDK/')) or path.startswith('/'):
-            return None
-        if tree is None:
-            if path.startswith('EXPORT_HDRS/'):
-                return None
-            return path
-        if path in tree['set']:
-            return path
-        if path.startswith('EXPORT_HDRS/'):
-            rest = path[len('EXPORT_HDRS/'):]
-            if rest in tree['set']:
-                return rest
-            parts = rest.split('/')
-            if len(parts) > 2 and parts[0] == parts[1]:
-                cand = '/'.join([parts[0]] + parts[2:])
-                if cand in tree['set']:
-                    return cand
-            base = parts[-1]
-            cands = [p for p in tree['by_base'].get(base, []) if p.startswith(parts[0] + '/')]
-            if len(cands) == 1:
-                return cands[0]
-        return None
+        return esc('%s:%s' % (decl[0], decl[1]))
 
     # building -----------------------------------------------------------------
     def build(self):
@@ -760,57 +725,24 @@ class Site(object):
             sys.stderr.write('  %s/%s: done (%.1fs)\n' % (k.ver_dir, k.file, time.time() - t0))
 
     # home ------------------------------------------------------------------------
-    def soc_columns(self):
-        present = []
-        for k in self.kernels:
-            if k.soc not in present:
-                present.append(k.soc)
-        order = list(self.socs.keys())
-        return sorted(present, key=lambda s: (order.index(s) if s in order else len(order), present.index(s)))
-
     def write_home(self):
         cfg = self.cfg
         body = ['<h1>%s</h1>' % esc(self.title)]
         body.append('<p>%s</p>' % esc(cfg.get('site_description', '')))
-        body.append('<p>Pick a macOS version and a kernel (one per SoC family). Every kernel has its own '
+        body.append('<p>Pick a macOS version, then one of its kernels. Every kernel has its own '
                     'pages for structures, unions, enumerations, typedefs, C++ classes, functions, '
-                    'global variables and symbols. Each type page links to the same type in the other '
-                    'kernels and says whether the layout changed.</p>')
-        cols = self.soc_columns()
+                    'global variables and symbols.</p>')
         versions = collections.OrderedDict()
         for k in sorted(self.kernels, key=lambda k: version_key(k.macos), reverse=True):
             versions.setdefault(k.ver_dir, []).append(k)
         body.append('<h2>Kernels</h2>')
-        body.append('<table summary="Kernels by macOS version and SoC" border="1" cellpadding="4" cellspacing="0">')
-        row = ['<th>macOS version</th><th>XNU</th>']
-        for soc in cols:
-            desc = self.soc_desc(soc)
-            row.append('<th>%s%s</th>' % (esc(soc.upper() if soc.startswith('t') else soc),
-                                          ('<br><small>%s</small>' % esc(desc)) if desc else ''))
-        body.append('<tr>' + ''.join(row) + '</tr>')
+        body.append('<table summary="macOS versions" border="1" cellpadding="4" cellspacing="0">')
+        body.append('<tr><th>macOS version</th><th>XNU</th></tr>')
         for vd, ks in versions.items():
             k0 = ks[0]
-            row = ['<td><a href="%s/index.html">%s</a></td><td>%s</td>'
-                   % (vd, esc(k0.macos_label), esc(k0.xnu or '?'))]
-            for soc in cols:
-                cell = [k for k in ks if k.soc == soc]
-                if cell:
-                    row.append('<td>%s</td>' % '<br>'.join(
-                        '<a href="%s/%s/index.html">%s</a>' % (vd, esc(k.file), esc(k.file)) for k in cell))
-                else:
-                    row.append('<td>-</td>')
-            body.append('<tr>' + ''.join(row) + '</tr>')
+            body.append('<tr><td><a href="%s/index.html">%s</a></td><td>%s</td></tr>'
+                        % (vd, esc(k0.macos_label), esc(k0.xnu or '?')))
         body.append('</table>')
-        body.append('<h2>By SoC</h2>\n<ul>')
-        for soc in cols:
-            ks = [k for k in self.kernels if k.soc == soc]
-            ks.sort(key=lambda k: version_key(k.macos))
-            links = ', '.join('<a href="%s/%s/index.html">%s</a>' % (k.ver_dir, esc(k.file), esc(k.macos_label))
-                              for k in ks)
-            desc = self.soc_desc(soc)
-            body.append('<li><b>%s</b>%s: %s</li>' % (esc(soc.upper() if soc.startswith('t') else soc),
-                                                      (' (%s)' % esc(desc)) if desc else '', links))
-        body.append('</ul>')
         body.append('<h2>Notes</h2>\n<ul>')
         body.append('<li>All data comes from the DWARF debug information in the KDK <tt>.dSYM</tt> bundles. '
                     'Nothing is hand-written, so names, sizes and offsets are exactly what the compiler '
@@ -873,9 +805,13 @@ class Site(object):
                  'header compare equal.</li>')
         b.append('<li>Functions marked <tt>//inline</tt> have no out-of-line copy in the kernel: they only '
                  'exist inlined into their callers. Addresses are unslid (as linked in the KDK kernel).</li>')
-        b.append('<li>Source locations link to Apple\'s public <a href="%s">xnu</a> repository at the tag '
-                 'that matches the kernel. The public sources can differ slightly from what Apple '
-                 'built, so line numbers can be off by a few lines.</li>' % esc(self.repo))
+        b.append('<li>"Defined at" and the locations in the function and variable listings are the file '
+                 'and line recorded in the debug information. They are plain text, not links: Apple '
+                 'does not publish the xnu sources for every kernel build, and the public sources can '
+                 'differ from what was built. Paths inside the xnu source tree are relative to its '
+                 'top; <tt>EXPORT_HDRS/</tt> is the copy of the exported headers made during the '
+                 'build, <tt>BUILD/</tt> a file generated during the build, and <tt>SDK/</tt> a '
+                 'header from the SDK.</li>')
         b.append('</ul>')
         b.append('<h2>Browser compatibility</h2>')
         b.append('<p>Pages use HTML 4.01 Transitional with presentational attributes only: no style sheets, '
@@ -931,6 +867,7 @@ class Site(object):
         b.append('<table summary="Kernel information" border="0" cellpadding="2" cellspacing="0">')
         rows = [
             ('Version', esc(info.get('version_string') or '?')),
+            ('XNU', esc(k.xnu or '?')),
             ('SoC', esc(k.soc_label) + ((' - ' + esc(self.soc_desc(k.soc))) if self.soc_desc(k.soc) else '')),
             ('Board configuration', esc(', '.join(info.get('board_config') or []) or '-')),
             ('CPU / arch', esc('%s / %s' % (info.get('mcpu') or '?', info.get('arch') or '?'))),
@@ -942,8 +879,6 @@ class Site(object):
                 esc('/'.join(str(x) for x in info.get('dwarf_versions') or [])), info.get('units'))),
             ('KDK', esc(info.get('kdk') or '?')),
         ]
-        if k.xnu:
-            rows.append(('Source', '<a href="%s/tree/%s">%s</a> (public release)' % (self.repo, esc(k.xnu), esc(k.xnu))))
         for a, v in rows:
             b.append('<tr><td valign="top"><b>%s:</b></td><td>%s</td></tr>' % (a, v))
         b.append('</table>')
@@ -1027,32 +962,6 @@ class Site(object):
                   self.page('All types - ' + self.kernel_title(k), '\n'.join(b), '../../',
                             self.crumbs(k, '') + [('All types', None)]))
 
-    def versions_table(self, k, e):
-        rows = []
-        cur_h = e.variants[0]['h'] if e.variants else None
-        for o in self.kernels:
-            oe = o.entries.get(e.key)
-            label = '%s %s' % (esc(o.macos_label), esc(o.short_label))
-            if o is k:
-                rows.append('<tr><td><b>%s</b></td><td>%s</td><td>(this page)</td></tr>'
-                            % (label, hx(e.size) if e.size is not None else '-'))
-                continue
-            if oe is None:
-                rows.append('<tr><td>%s</td><td>-</td><td>not present</td></tr>' % label)
-                continue
-            if not oe.variants or not e.variants:
-                state = 'declaration only' if not oe.variants else 'defined'
-            elif oe.variants[0]['h'] == cur_h:
-                state = 'identical'
-            else:
-                state = '<b>different</b>'
-            href = '../../../%s/%s/%s/%s.html' % (o.ver_dir, esc(o.file), oe.dir, oe.file)
-            rows.append('<tr><td><a href="%s">%s</a></td><td>%s</td><td>%s</td></tr>'
-                        % (href, label, hx(oe.size) if oe.size is not None else '-', state))
-        return ('<table summary="This type in other kernels" border="1" cellpadding="3" cellspacing="0">\n'
-                '<tr><th>Kernel</th><th>Size</th><th>Compared with this page</th></tr>\n'
-                + '\n'.join(rows) + '\n</table>')
-
     def write_type_page(self, k, e, base):
         prefix = '../'
         title = '%s %s' % (e.kind, e.name)
@@ -1070,7 +979,7 @@ class Site(object):
             for i, v in enumerate(e.variants):
                 if len(e.variants) > 1:
                     b.append('<h2>Definition %d of %d</h2>' % (i + 1, len(e.variants)))
-                src = self.source_html(k, v.get('d'))
+                src = self.source_text(v.get('d'))
                 cus = ', '.join(esc(c) for c in (v.get('cu') or []))
                 meta = []
                 if src:
@@ -1084,8 +993,6 @@ class Site(object):
                 if mt:
                     b.append('<h3>Member functions</h3>')
                     b.append('<pre>\n' + mt + '\n</pre>')
-        b.append('<h2>Other versions</h2>')
-        b.append(self.versions_table(k, e))
         b.append('<h2>Used in</h2>')
         if e.used_in:
             users = sorted((k.entries[u] for u in e.used_in), key=lambda x: (x.name.lower(), x.kind))
@@ -1149,7 +1056,7 @@ class Site(object):
                     info.append('(%s bytes)' % hx(f['s']))
             else:
                 info.append('inline')
-            src = self.source_html(k, f.get('d'))
+            src = self.source_text(f.get('d'))
             if src:
                 info.append(src)
             return ('<a name="%s"></a>//%s\n%s\n' % (anchor, ' '.join(info), k.func_proto(f, prefix)))
@@ -1165,7 +1072,7 @@ class Site(object):
 
         def render(v, anchor):
             info = [hx(v['a']) if v.get('a') is not None else ('constant' if 'cv' in v else 'no address')]
-            src = self.source_html(k, v.get('d'))
+            src = self.source_text(v.get('d'))
             if src:
                 info.append(src)
             return '<a name="%s"></a>//%s\n%s\n' % (anchor, ' '.join(info), k.var_decl(v, prefix))
@@ -1192,24 +1099,6 @@ class Site(object):
                             'Type letters: T text, D data, B bss, S other section, A absolute; '
                             'lower case means a local (non-exported) symbol. Pages are grouped by the '
                             'name without its leading underscore.', 's-')
-
-
-def load_trees(data_dir):
-    trees = {}
-    tdir = os.path.join(data_dir, 'xnu-trees')
-    if not os.path.isdir(tdir):
-        return trees
-    for fn in os.listdir(tdir):
-        if not fn.endswith('.txt'):
-            continue
-        tag = fn[:-4]
-        with open(os.path.join(tdir, fn)) as f:
-            paths = [l.strip() for l in f if l.strip()]
-        by_base = collections.defaultdict(list)
-        for p in paths:
-            by_base[p.rsplit('/', 1)[-1]].append(p)
-        trees[tag] = {'set': set(paths), 'by_base': by_base}
-    return trees
 
 
 def clean_output(out):
@@ -1246,12 +1135,11 @@ def main():
         kernels.append(Kernel(data, cfg))
     if not kernels:
         raise SystemExit('no kernel data found')
-    trees = load_trees(args.data)
     clean_output(args.out)
     nojekyll = os.path.join(args.out, '.nojekyll')
     if not os.path.exists(nojekyll):
         open(nojekyll, 'w').close()
-    site = Site(cfg, kernels, args.out, trees)
+    site = Site(cfg, kernels, args.out)
     site.build()
     sys.stderr.write('wrote %d files to %s in %.1fs\n' % (site.files_written, os.path.relpath(args.out, ROOT),
                                                          time.time() - t0))
