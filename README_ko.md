@@ -13,7 +13,7 @@ Windows 커널용 [Vergilius Project](https://www.vergiliusproject.com/)에서 �
 
 ## 포함된 커널
 
-macOS 11.0.1부터 13.0까지 macOS 빌드 32개의 Apple Silicon(arm64e)용 release 커널 94개입니다.
+macOS 11.0.1부터 27.3까지 macOS 버전 124개(빌드 136개)의 Apple Silicon(arm64e)용 release 커널 903개입니다.
 development·kasan 빌드와 Intel(x86_64) 커널은 넣지 않았습니다.
 
 | 커널 | 보드 구성 | SoC |
@@ -23,11 +23,30 @@ development·kasan 빌드와 Intel(x86_64) 커널은 넣지 않았습니다.
 | `kernel.release.t8103` | T8103 | Apple M1 (macOS 13부터 쓰는 커널 이름) |
 | `kernel.release.t6000` | T6000 | Apple M1 Pro / M1 Max / M1 Ultra |
 | `kernel.release.t8110` | T8110_T8112 | Apple M2 (macOS 12에서 쓰는 커널 이름) |
+| `kernel.release.t8112` | T8112 | Apple M2 (macOS 13부터 쓰는 커널 이름) |
+| `kernel.release.t6020` | T6020 | Apple M2 Pro / M2 Max / M2 Ultra |
+| `kernel.release.t8122` | T8122_T8130 | Apple M3 |
+| `kernel.release.t6030` | T6030 | Apple M3 Pro |
+| `kernel.release.t6031` | T6031 | Apple M3 Max / M3 Ultra |
+| `kernel.release.t8132` | T8132 | Apple M4 |
+| `kernel.release.t6041` | T6041 | Apple M4 Pro / M4 Max |
+| `kernel.release.t8142` | T8142 | Apple M5 |
+| `kernel.release.t6050` | T6050 | Apple M5 Pro / M5 Max |
+| `kernel.release.t8140` | T8140 | Apple A18 Pro |
+| `kernel.release.t8152` | T8152 | Apple M6 |
 | `kernel.release.vmapple` | VMAPPLE | Apple 가상 머신 (Virtualization.framework) |
 
 macOS 11.0.1~11.2.3 KDK에는 Apple Silicon 커널이 DTK(t8020)용 하나뿐이고, 11.3~11.7.9 KDK에는 M1(t8101)용
 하나뿐입니다. macOS 12 KDK에는 t8101, t6000, t8020, vmapple이 있고 12.5부터 t8110(M2)이 더해집니다.
-macOS 13.0은 아직 t8103과 t6000만 넣었습니다.
+macOS 13부터 M1·M2 커널 이름은 t8103·t8112이고, 새 칩의 커널은 그 커널이 처음 들어간 KDK부터 있습니다:
+t6020은 13.2, t8122는 13.5, t6030·t6031은 14.1, t6041·t8132는 15.1, t8142는 26.2, t6050·t8140은 26.3.1,
+t8152는 27.0부터입니다.
+
+macOS 13~27 KDK는 [dortania/KdkSupportPkg](https://github.com/dortania/KdkSupportPkg/releases)가 모아 둔
+Apple KDK 패키지 중 정식 릴리스(베타·RC 제외)이며, 풀기 전에 패키지마다 Apple 서명을 확인했습니다.
+한 버전에 빌드가 여러 개면(새로 나온 Mac용 빌드 등) 커널마다 그 버전에서 그 커널이 든 가장 새 빌드를 골랐으므로,
+한 버전에 빌드가 최대 세 개까지 나옵니다. 버전 번호는 KDK 자체를 따릅니다. KdkSupportPkg는 22G2080 빌드를
+13.6.1로 분류하지만, 그 KDK와 커널은 macOS 13.5입니다.
 
 홈에는 macOS 버전 목록(XNU 버전 포함)이 있고, 버전을 고르면 그 버전의 칩별 커널 목록이 나옵니다.
 커널마다 다음 페이지가 생성됩니다.
@@ -49,12 +68,13 @@ Apple이 모든 KDK 빌드의 xnu 소스를 공개하지는 않기 때문입니�
 - 모든 파일은 ASCII 전용 (비 ASCII 문자는 `&#NNN;`로 변환)
 - 모든 링크는 상대 경로이며 `index.html`까지 파일 이름을 명시하므로, 저장소를 내려받아 `file://`로 열어도 그대로 탐색됩니다
 - 외부 링크는 Vergilius Project 소개 링크 하나뿐입니다
-- 큰 목록은 1000개 단위로 나누어 수 MB짜리 문서가 생기지 않게 함 (`alltypes.html` 제외, 최대 약 860KB)
+- 큰 목록은 1000개 단위로 나누어 수 MB짜리 문서가 생기지 않게 함 (`alltypes.html` 제외, 최대 약 1.4MB)
 - 한 페이지 안의 앵커 이름은 대소문자를 무시해도 겹치지 않게 만듦 (HTML 4 규칙. `IOUserServer::Exit`와 `::exit` 같은 경우)
-- 무작위 표본 598쪽을 HTML Tidy(HTML 4.01)로 검사해 경고 0건, 875,579쪽의 내부 링크 약 2,126만 개 전수 검사에서 깨진 링크 0건
+- 5,555쪽(홈, 모든 버전 페이지, 커널마다 첫 페이지와 무작위 5쪽)을 HTML Tidy(HTML 4.01)로 검사해 경고 0건,
+  10,181,151쪽의 내부 링크 약 2억 4,200만 개 전수 검사에서 깨진 링크 0건
 
 참고: `*.github.io` 도메인은 HTTPS가 강제되어 최신 TLS를 지원하지 않는 아주 오래된 브라우저는 접속할 수 없습니다.
-그런 환경에서는 저장소를 클론해(페이지만 약 3GB) `docs/index.html`을 직접 열거나, 커스텀 도메인을 연결한 뒤
+그런 환경에서는 저장소를 클론해(페이지만 약 37GB) `docs/index.html`을 직접 열거나, 커스텀 도메인을 연결한 뒤
 "Enforce HTTPS"를 끄고 HTTP로 서비스하면 됩니다.
 
 ## 저장소 구조
@@ -99,8 +119,9 @@ docs/                 생성된 사이트 (GitHub Pages가 이 폴더를 서비�
 4. `data/`와 `docs/`를 커밋해 push하면 GitHub Pages가 몇 분 뒤에 자동으로 다시 배포합니다.
 
 `extract.py`는 이미 있는 JSON은 건너뜁니다(다시 만들려면 `--force`, 하나만 하려면 `--only t8103`).
-커널 하나에 약 15~40초, 메모리 약 650MB가 듭니다. `build_site.py`는 커널을 하나씩 메모리에 올려
-(최대 약 430MB) 94개 커널을 약 8~12분에 생성합니다.
+`build_site.py --out DIR`은 사이트를 `docs/` 대신 `DIR`에 만듭니다.
+커널 하나에 약 15~45초, 메모리 650~770MB가 듭니다. `build_site.py`는 커널을 하나씩 메모리에 올려
+(최대 약 720MB) 903개 커널을 약 1시간에 생성합니다.
 
 ## GitHub Pages 설정
 
@@ -110,14 +131,14 @@ docs/                 생성된 사이트 (GitHub Pages가 이 폴더를 서비�
 
 ## 크기
 
-커널 하나당 HTML 약 29~36MB(파일 약 8,500~9,800개)이고, 94개 커널로 약 3.0GB(파일 약 87만 6천 개)입니다.
-GitHub가 문서에 적은 Pages 사이트 한도 1GB의 3배입니다. GitHub의 배포 단계가 1GB가 넘는 아티팩트에
+커널 하나당 HTML 약 31~52MB(파일 약 8,600~14,100개)이고, 903개 커널로 약 37GB(파일 약 1,018만 개)입니다.
+GitHub가 문서에 적은 Pages 사이트 한도 1GB의 37배입니다. GitHub의 배포 단계가 1GB가 넘는 아티팩트에
 "배포가 실패할 수 있음" 경고만 낸 사례가 있어, 사이트 전체가 배포되는지는 실제로 배포해 봐야 알 수 있습니다.
 배포되지 않으면 macOS 버전을 여러 저장소(같은 `github.io` 주소 아래의 각각의 Pages 사이트)로 나누거나,
 커널끼리 같은 페이지를 공유하도록 바꿔야 합니다.
 
 빌드 날짜는 홈 페이지에만 넣으므로, 다시 빌드해도 내용이 바뀐 페이지만 바뀝니다. 그래도 커널을 추가할
-때마다 저장소는 커지고, `docs/`를 체크아웃하면 디스크를 약 5GB 차지합니다.
+때마다 저장소는 커지고, `docs/`를 체크아웃하면 디스크를 약 62GB 차지합니다.
 
 ## 읽는 법과 한계
 
@@ -133,10 +154,19 @@ GitHub가 문서에 적은 Pages 사이트 한도 1GB의 3배입니다. GitHub�
 
 ## 검증
 
-- 무작위 struct/union/class 300개와 주요 타입(`proc`, `task`, `thread`, `ipc_port`, `vnode`, `IOService` 등)의
-  크기·멤버 이름·비트 오프셋·비트필드 폭을 LLDB(SBType API)와 비교: 13.0 t8103 307/307,
-  11.0.1 t8020 309/309, 11.1 t8020 309/309, 11.3 t8101 309/309, 11.7.9 t8101 309/309,
-  12.0.1 vmapple 309/309, 12.5 t8110 308/308, 12.6 t8020 308/308 일치
-  (LLDB가 필드 목록에서 빼는 `_vptr$` 멤버는 비교에서 제외)
-- 함수·변수 주소를 심볼 테이블과 비교: 약 99.9% 일치. 나머지는 LTO가 이름을 바꾼 지역 심볼
-  (`_pmap_interrupts_disable.5648` 등)이며 그 심볼의 주소와 일치
+- 크기·멤버 이름·비트 오프셋·비트필드 폭을 LLDB(SBType API)와 비교 (LLDB가 필드 목록에서 빼는 `_vptr$`
+  멤버는 비교에서 제외):
+  - macOS 13~27 커널 811개 전부: 무작위 struct/union/class 300개와 주요 타입(`proc`, `task`, `thread`,
+    `ipc_port`, `vnode`, `IOService` 등), 커널당 302~307개. 모두 일치합니다. 예외는 표본에 `struct c_segment`가
+    들어간 커널 93개뿐인데, 여기서는 LLDB가 디버그 정보에 없는 14비트(또는 11비트)짜리 이름 없는 비트필드를
+    하나 더 보여 줍니다. 이 필드는 `c_reserved` 앞의 빈 자리를 나타냅니다. `c_reserved`가 32비트 단위의 남은
+    자리에 들어가지 않아 다음 단위에서 시작하기 때문입니다.
+  - 정의가 하나이고 이름이 단순한(중첩·템플릿이 아닌) struct/union/class 전부(커널당 약 4,100~5,500개)를
+    11.0.1~27.0.1의 KDK 9개에 든 커널 48개에서 비교: 그 빈 자리 필드 말고는 차이 없음
+  - macOS 11·12 커널의 무작위 표본: 11.0.1 t8020 309/309, 11.1 t8020 309/309, 11.3 t8101 309/309,
+    11.7.9 t8101 309/309, 12.0.1 vmapple 309/309, 12.5 t8110 308/308, 12.6 t8020 308/308 일치
+- 함수·변수 주소를 커널 903개 전부(합계 함수 1,840만 개, 변수 1,230만 개)에서 심볼 테이블과 비교:
+  모든 주소가 어떤 심볼의 주소입니다. 함수는 2개를 뺀 전부, 변수는 99.95%가 자기 이름의 심볼, 또는 LTO나
+  컴파일러가 이름을 바꾼 지역 심볼(`_pmap_interrupts_disable.5648`, `_qsort.specialized.1` 등)의 주소에
+  있습니다. 나머지 변수는 내용이 같은 다른 상수와 합쳐진 상수로, 그 상수의 심볼 주소에 있습니다
+  (`_inm_modestrs`가 `_in6m_modestrs` 주소에 있는 식).
