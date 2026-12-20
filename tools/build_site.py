@@ -492,7 +492,8 @@ class Kernel(object):
         if base[0] == 's' and base[2] is not None:
             q = ' '.join(quals) + ' ' if quals else ''
             if base[1] == 'enum':
-                self.render_enum(blk, q + 'enum', None, base[2], indent, tail=d, tail_comment=com)
+                self.render_enum(blk, q + 'enum', None, base[2], indent, tail=d, tail_comment=com,
+                                 prefix=prefix)
             else:
                 inner_base = bits if self.anon_direct(t) else 0
                 self.render_record(blk, q + base[1], None, base[2], indent, inner_base, prefix,
