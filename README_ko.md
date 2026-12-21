@@ -6,7 +6,7 @@ macOS 커널(XNU)의 구조체, 공용체(union), 열거형, typedef, C++ 클래
 **macOS 버전별 / 칩(SoC)별**로 바로 찾아볼 수 있는 정적 웹사이트입니다.
 Windows 커널용 [Vergilius Project](https://www.vergiliusproject.com/)에서 영감을 받았습니다(공식 프로젝트와는 무관합니다).
 
-사이트: https://wh1te4ever.github.io/xnu_vergiliusproject/
+사이트: http://xnu.h4ck.kr
 
 모든 데이터는 Apple Kernel Debug Kit(KDK)에 들어 있는 `.dSYM`의 DWARF 디버그 정보에서 자동으로 추출합니다.
 사람이 손으로 적은 내용이 없으므로 이름, 크기, 오프셋은 해당 커널을 빌드한 컴파일러가 만든 값과 같습니다.

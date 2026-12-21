@@ -6,7 +6,7 @@ A static website for looking up the structures, unions, enumerations, typedefs, 
 global variables and symbols of the macOS kernel (XNU), **by macOS version and by chip (SoC)**.
 Inspired by the [Vergilius Project](https://www.vergiliusproject.com/) for Windows kernels (not affiliated with it).
 
-Site: https://wh1te4ever.github.io/xnu_vergiliusproject/
+Site: http://xnu.h4ck.kr
 
 All data is extracted automatically from the DWARF debug information in the `.dSYM` bundles of Apple's
 Kernel Debug Kits (KDKs). Nothing is written by hand, so names, sizes and offsets are exactly what the
